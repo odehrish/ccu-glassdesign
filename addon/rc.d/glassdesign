@@ -1,0 +1,20 @@
+#!/bin/sh
+
+case "$1" in
+  info)
+    echo "Info: <b>CCU Glassdesign</b> &ndash; moderne Oberfl&auml;che f&uuml;r Smartphone, Tablet und PC.<br>"
+    echo "Info: <a href='/addons/glassdesign/' target='_blank'>http://&lt;CCU&gt;/addons/glassdesign/</a>"
+    echo "Version: $(cat /usr/local/addons/glassdesign/VERSION 2>/dev/null)"
+    echo "Name: CCU Glassdesign"
+    echo "Operations: uninstall"
+    echo "Config-Url: /addons/glassdesign/"
+    ;;
+  uninstall)
+    rm -rf /usr/local/addons/glassdesign
+    rm -rf /usr/local/etc/config/addons/www/glassdesign
+    rm -f /usr/local/etc/config/rc.d/glassdesign
+    ;;
+  start|stop|restart|init|"")
+    ;;
+esac
+exit 0
