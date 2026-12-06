@@ -1,0 +1,19 @@
+#!/bin/sh
+cd "$(dirname "$0")" || exit 1
+
+if ! mount | grep -q " /usr/local "; then
+  mount /usr/local 2>/dev/null
+fi
+
+mkdir -p /usr/local/addons/glassdesign /usr/local/etc/config/addons/www/glassdesign /usr/local/etc/config/rc.d
+
+rm -rf /usr/local/etc/config/addons/www/glassdesign/assets
+rm -f /usr/local/etc/config/addons/www/glassdesign/index.html
+
+cp -af addon/www/. /usr/local/etc/config/addons/www/glassdesign/
+cp -af addon/VERSION /usr/local/addons/glassdesign/VERSION
+cp -af addon/rc.d/glassdesign /usr/local/etc/config/rc.d/glassdesign
+chmod 755 /usr/local/etc/config/rc.d/glassdesign
+chmod -R a+rX /usr/local/etc/config/addons/www/glassdesign
+sync
+exit 0
