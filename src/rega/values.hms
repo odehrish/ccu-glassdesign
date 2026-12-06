@@ -1,0 +1,78 @@
+! glassdesign:values
+string sId; string sCh; string sDp; string s;
+object oDev; object oCh; object oDp; object oO;
+boolean bF1; integer iVT; integer iTs;
+Write('{"now":' # system.Date("%Y-%m-%d %H:%M:%S").ToTime().ToInteger() # ',"dp":[');
+bF1 = true;
+foreach(sId, root.Devices().EnumUsedIDs()) {
+  oDev = dom.GetObject(sId);
+  if (oDev) {
+    foreach(sCh, oDev.Channels()) {
+      oCh = dom.GetObject(sCh);
+      if (oCh) {
+        foreach(sDp, oCh.DPs()) {
+          oDp = dom.GetObject(sDp);
+          if (oDp) {
+            iTs = oDp.Timestamp().ToInteger();
+            if (iTs >= iSince) {
+              if (bF1) { bF1 = false; } else { Write(','); }
+              iVT = oDp.ValueType();
+              s = "" # oDp.Value();
+              if (iVT == 20) {
+                s = s.Replace("\\", "\\\\"); s = s.Replace('"', '\\"'); s = s.Replace("\n", "\\n"); s = s.Replace("\r", ""); s = s.Replace("\t", " ");
+                Write('[' # sDp # ',"' # s # '",' # iTs # ']');
+              } else {
+                if (s == "") { s = "null"; } else { s = s.Replace("\\", ""); s = s.Replace('"', ''); s = '"' # s # '"'; }
+                Write('[' # sDp # ',' # s # ',' # iTs # ']');
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+Write('],"sv":[');
+bF1 = true;
+foreach(sId, dom.GetObject(ID_SYSTEM_VARIABLES).EnumUsedIDs()) {
+  oO = dom.GetObject(sId);
+  if (oO) {
+    iTs = oO.Timestamp().ToInteger();
+    if (iTs >= iSince) {
+      if (bF1) { bF1 = false; } else { Write(','); }
+      iVT = oO.ValueType();
+      s = "" # oO.Value();
+      if (iVT == 20) {
+        s = s.Replace("\\", "\\\\"); s = s.Replace('"', '\\"'); s = s.Replace("\n", "\\n"); s = s.Replace("\r", ""); s = s.Replace("\t", " ");
+        s = '"' # s # '"';
+      } else {
+        if (s == "") { s = "null"; } else { s = s.Replace("\\", ""); s = s.Replace('"', ''); s = '"' # s # '"'; }
+      }
+      Write('[' # sId # ',' # s # ',' # iTs);
+      if (oO.ValueSubType() == 6) { Write(',' # oO.AlState()); }
+      Write(']');
+    }
+  }
+}
+Write('],"prg":[');
+bF1 = true;
+foreach(sId, dom.GetObject(ID_PROGRAMS).EnumUsedIDs()) {
+  oO = dom.GetObject(sId);
+  if (oO) {
+    if (bF1) { bF1 = false; } else { Write(','); }
+    Write('[' # sId # ',' # oO.Active() # ',' # oO.ProgramLastExecuteTime().ToInteger() # ']');
+  }
+}
+Write('],"svc":[');
+bF1 = true;
+foreach(sId, dom.GetObject(ID_SERVICES).EnumUsedIDs()) {
+  oO = dom.GetObject(sId);
+  if (oO) {
+    if (oO.AlState() == asOncoming) {
+      if (bF1) { bF1 = false; } else { Write(','); }
+      s = oO.Name(); s = s.Replace("\\", "\\\\"); s = s.Replace('"', '\\"');
+      Write('{"id":' # sId # ',"n":"' # s # '","tr":' # oO.AlTriggerDP() # ',"ts":' # oO.AlOccurrenceTime().ToInteger() # ',"lt":' # oO.Timestamp().ToInteger() # '}');
+    }
+  }
+}
+Write(']}');

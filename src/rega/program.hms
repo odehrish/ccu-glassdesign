@@ -1,0 +1,84 @@
+! glassdesign:program
+object oP = dom.GetObject(iPrg);
+string s; string sI; string sJ; string sK;
+object oR; object oC; object oSC; object oD; object oSD; object oX; object oTm;
+boolean bF1; boolean bF2; boolean bF3;
+integer iN; integer iM; integer iLoop;
+if (oP) {
+  s = oP.Name(); s = s.Replace("\\", "\\\\"); s = s.Replace('"', '\\"');
+  Write('{"id":' # oP.ID() # ',"n":"' # s # '"');
+  s = oP.PrgInfo(); s = s.Replace("\\", "\\\\"); s = s.Replace('"', '\\"'); s = s.Replace("\n", "\\n"); s = s.Replace("\r", ""); s = s.Replace("\t", " ");
+  Write(',"i":"' # s # '","a":' # oP.Active() # ',"vis":' # oP.Visible() # ',"rules":[');
+  oR = oP.Rule();
+  bF1 = true;
+  iLoop = 0;
+  while ((oR) && (iLoop < 20)) {
+    iLoop = iLoop + 1;
+    if (bF1) { bF1 = false; } else { Write(','); }
+    Write('{"id":' # oR.ID() # ',"elseif":' # oR.ElseIfFlag() # ',"groups":[');
+    iN = oR.RuleConditions().Count();
+    bF2 = true;
+    if (iN > 0) {
+      foreach (sI, system.GenerateEnum(0, (iN - 1))) {
+        oC = oR.RuleCondition(sI);
+        if (oC) {
+          if (bF2) { bF2 = false; } else { Write(','); }
+          Write('{"op":' # oC.CndOperatorType() # ',"s":[');
+          iM = oC.CndSingleCount();
+          bF3 = true;
+          if (iM > 0) {
+            foreach (sJ, system.GenerateEnum(0, (iM - 1))) {
+              oSC = oC.CndSingleCondition(sJ);
+              if (oSC) {
+                if (bF3) { bF3 = false; } else { Write(','); }
+                Write('{"op":' # oSC.OperatorType() # ',"lvt":' # oSC.LeftValType() # ',"lv":"' # oSC.LeftVal() # '","cc":' # oSC.ConditionChannel());
+                Write(',"ct":' # oSC.ConditionType() # ',"ct2":' # oSC.ConditionType2() # ',"rv1t":' # oSC.RightVal1ValType() # ',"rv2t":' # oSC.RightVal2ValType());
+                s = "" # oSC.RightVal1(); s = s.Replace("\\", "\\\\"); s = s.Replace('"', '\\"'); s = s.Replace("\n", "\\n"); s = s.Replace("\r", "");
+                Write(',"rv1":"' # s # '"');
+                s = "" # oSC.RightVal2(); s = s.Replace("\\", "\\\\"); s = s.Replace('"', '\\"'); s = s.Replace("\n", "\\n"); s = s.Replace("\r", "");
+                Write(',"rv2":"' # s # '"');
+                if ((oSC.LeftValType() == ivtCurrentDate) && (oSC.RightVal1ValType() == ivtObjectId)) {
+                  oTm = dom.GetObject(oSC.RightVal1());
+                  if (oTm) {
+                    Write(',"tm":{"id":' # oTm.ID() # ',"type":' # oTm.TimerType() # ',"time":"' # oTm.Time().Format("%H:%M:%S") # '","dur":' # oTm.CalDuration());
+                    Write(',"wd":' # oTm.Weekdays() # ',"period":' # oTm.Period() # ',"rep":' # oTm.CalRepetitionValue() # ',"cnt":' # oTm.CalRepetitionCount());
+                    Write(',"begin":"' # oTm.Begin().Format("%Y-%m-%d") # '","end":"' # oTm.End().Format("%Y-%m-%d") # '","sot":' # oTm.SunOffsetType() # '}');
+                  }
+                }
+                Write('}');
+              }
+            }
+          }
+          Write(']}');
+        }
+      }
+    }
+    Write('],"dest":');
+    oD = oR.RuleDestination();
+    if (oD) {
+      Write('{"brk":' # oD.BreakOnRestart() # ',"a":[');
+      iM = oD.DestSingleCount();
+      bF3 = true;
+      if (iM > 0) {
+        foreach (sK, system.GenerateEnum(0, (iM - 1))) {
+          oSD = oD.DestSingleDestination(sK);
+          if (oSD) {
+            if (bF3) { bF3 = false; } else { Write(','); }
+            Write('{"p":' # oSD.DestinationParam() # ',"ch":' # oSD.DestinationChannel() # ',"dp":' # oSD.DestinationDP() # ',"vt":' # oSD.DestinationValueType() # ',"vpt":' # oSD.DestinationValueParamType());
+            s = "" # oSD.DestinationValue(); s = s.Replace("\\", "\\\\"); s = s.Replace('"', '\\"'); s = s.Replace("\n", "\\n"); s = s.Replace("\r", ""); s = s.Replace("\t", "\\t");
+            Write(',"v":"' # s # '"');
+            s = "";
+            if (oSD.DestinationValueParamType() == ivtDelay) { s = oSD.DestinationValueParam().Format("%H:%M:%S"); }
+            Write(',"vp":"' # s # '"}');
+          }
+        }
+      }
+      Write(']}');
+    } else {
+      Write('null');
+    }
+    Write('}');
+    oR = oR.RuleSubRule();
+  }
+  Write(']}');
+}
